@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro SaaS Validator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: white; border-radius: 20px; padding: 40px; max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #333; margin-bottom: 10px; font-size: 28px; }
+        .subtitle { color: #666; margin-bottom: 30px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; color: #555; margin-bottom: 8px; font-weight: 500; }
+        input, textarea { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; transition: border-color 0.3s; }
+        input:focus, textarea:focus { outline: none; border-color: #667eea; }
+        textarea { min-height: 100px; resize: vertical; }
+        button { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .result { margin-top: 30px; padding: 20px; border-radius: 10px; display: none; }
+        .result.show { display: block; }
+        .result.success { background: #d4edda; color: #155724; }
+        .result.warning { background: #fff3cd; color: #856404; }
+        .score { font-size: 48px; font-weight: bold; text-align: center; margin-bottom: 20px; }
+        .checklist { list-style: none; }
+        .checklist li { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.1); display: flex; align-items: center; }
+        .checklist li:last-child { border-bottom: none; }
+        .check { width: 24px; height: 24px; border-radius: 50%; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .check.pass { background: #28a745; color: white; }
+        .check.fail { background: #dc3545; color: white; }
+        .check.warn { background: #ffc107; color: #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Micro SaaS Validator</h1>
+        <p class="subtitle">Validate your micro SaaS idea in seconds</p>
+        
+        <div class="input-group">
+            <label for="ideaName">Idea Name</label>
+            <input type="text" id="ideaName" placeholder="e.g., AI Email Summarizer">
+        </div>
+        
+        <div class="input-group">
+            <label for="description">What problem does it solve?</label>
+            <textarea id="description" placeholder="Describe the problem and your solution..."></textarea>
+        </div>
+        
+        <div class="input-group">
+            <label for="target">Target Customer</label>
+            <input type="text" id="target" placeholder="e.g., Busy professionals, developers, etc.">
+        </div>
+        
+        <div class="input-group">
+            <label for="price">Monthly Price ($)</label>
+            <input type="number" id="price" placeholder="e.g., 9, 29, 99">
+        </div>
+        
+        <button onclick="validate()">Validate Idea</button>
+        
+        <div id="result" class="result">
+            <div id="score" class="score"></div>
+            <ul id="checklist" class="checklist"></ul>
+        </div>
+    </div>
+
+    <script>
+        function validate() {
+            const name = document.getElementById('ideaName').value;
+            const desc = document.getElementById('description').value;
+            const target = document.getElementById('target').value;
+            const price = parseFloat(document.getElementById('price').value);
+            
+            if (!name || !desc) {
+                alert('Please fill in at least the name and description');
+                return;
+            }
+            
+            const checks = [];
+            let score = 0;
+            
+            // Check 1: Clear problem statement
+            if (desc.length > 50 && (desc.includes('problem') || desc.includes('solve') || desc.includes('help'))) {
+                checks.push({ pass: true, text: 'Clear problem statement' });
+                score += 20;
+            } else {
+                checks.push({ pass: false, text: 'Problem statement could be clearer' });
+                score += 10;
+            }
+            
+            // Check 2: Specific target audience
+            if (target && target.length > 3 && !target.includes('everyone')) {
+                checks.push({ pass: true, text: 'Specific target audience' });
+                score += 20;
+            } else {
+                checks.push({ pass: false, text: 'Target audience too broad' });
+                score += 5;
+            }
+            
+            // Check 3: Pricing strategy
+            if (price >= 5 && price <= 500) {
+                checks.push({ pass: true, text: 'Reasonable price point ($' + price + ')' });
+                score += 20;
+            } else if (price > 0) {
+                checks.push({ warn: true, text: 'Price might need adjustment ($' + price + ')' });
+                score += 10;
+            } else {
+                checks.push({ pass: false, text: 'No pricing set' });
+            }
+            
+            // Check 4: B2B potential
+            if (desc.toLowerCase().includes('business') || desc.toLowerCase().includes('company') || 
+                desc.toLowerCase().includes('team') || desc.toLowerCase().includes('work')) {
+                checks.push({ pass: true, text: 'B2B market potential detected' });
+                score += 20;
+            } else {
+                checks.push({ warn: true, text: 'Consider B2B angle for better margins' });
+                score += 10;
+            }
+            
+            // Check 5: Automation/AI angle
+            if (desc.toLowerCase().includes('ai') || desc.toLowerCase().includes('automatic') || 
+                desc.toLowerCase().includes('auto') || name.toLowerCase().includes('ai')) {
+                checks.push({ pass: true, text: 'AI/automation angle (trending)' });
+                score += 20;
+            } else {
+                checks.push({ warn: true, text: 'Consider adding AI/automation features' });
+                score += 10;
+            }
+            
+            // Display results
+            const resultDiv = document.getElementById('result');
+            const scoreDiv = document.getElementById('score');
+            const checklist = document.getElementById('checklist');
+            
+            resultDiv.className = 'result show ' + (score >= 70 ? 'success' : score >= 40 ? 'warning' : '');
+            scoreDiv.textContent = score + '/100';
+            
+            checklist.innerHTML = checks.map(c => 
+                '<li><span class="check ' + (c.pass ? 'pass' : c.warn ? 'warn' : 'fail') + '">' + 
+                (c.pass ? '✓' : c.warn ? '!' : '✗') + '</span>' + c.text + '</li>'
+            ).join('');
+        }
+    </script>
+</body>
+</html>
